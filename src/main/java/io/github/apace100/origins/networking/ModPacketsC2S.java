@@ -49,7 +49,24 @@ public class ModPacketsC2S {
 
     private static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            OriginComponent component = ModComponents.get(player);
+            for (OriginLayer layer : OriginLayers.getLayers()) {
+                if (layer.isEnabled() && !component.hasOrigin(layer)) {
+                    component.setOrigin(layer, Origin.EMPTY);
+                }
+            }
             sync(player);
+            if (!component.hasAllOrigins()) {
+                boolean hadOriginBefore = component.hadOriginBefore();
+                if (component.checkAutoChoosingLayers(player, true)) {
+                    component.sync();
+                }
+                if (component.hasAllOrigins()) {
+                    OriginComponent.onChosen(player, hadOriginBefore);
+                } else {
+                    PacketDistributor.sendToPlayer(player, new OpenOriginScreenPacket(true));
+                }
+            }
         }
     }
 
@@ -76,11 +93,6 @@ public class ModPacketsC2S {
         // Sync player state (OriginComponent also syncs PowerHolderComponent)
         OriginComponent component = ModComponents.get(player);
         component.sync();
-
-        // Open origin selection screen if the player doesn't have all origins
-        if (!component.hasAllOrigins()) {
-            PacketDistributor.sendToPlayer(player, new OpenOriginScreenPacket(true));
-        }
     }
 
     public static void chooseOrigin(ChooseOriginPacket packet, IPayloadContext context) {
