@@ -6,7 +6,8 @@
   "mixins": [
     "RegistrySyncMixin",
     "particles.ParticleTypesMixin",
-    "particles.ParticleTypesAnonymousMixin"
+    "particles.ParticleTypesAnonymousMixin",
+    "WeightedListEntryAccessor"
   ],
   "client": [
     "HandledScreenFocusedSlotAccessor"
@@ -15,4 +16,3 @@
     "defaultRequire": 1
   }
 }
-
